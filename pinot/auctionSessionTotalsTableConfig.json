@@ -1,0 +1,51 @@
+{
+  "tableName": "auction_session_totals",
+  "tableType": "REALTIME",
+  "segmentsConfig": {
+    "schemaName": "auction_session_totals",
+    "timeColumnName": "updateTime",
+    "timeType": "MILLISECONDS",
+    "replication": "1",
+    "replicasPerPartition": "1",
+    "retentionTimeUnit": "MINUTES",
+    "retentionTimeValue": "10"
+  },
+  "tableIndexConfig": {
+    "loadMode": "MMAP",
+    "nullHandlingEnabled": true,
+    "streamConfigs": {
+      "streamType": "pulsar",
+      "stream.pulsar.topic.name": "persistent://public/default/auction-aggregates",
+      "stream.pulsar.bootstrap.servers": "pulsar://pulsar-standalone:6650",
+      "stream.pulsar.serviceHttpUrl": "http://pulsar-standalone:8080",
+      "stream.pulsar.consumer.prop.subscriptionName": "pinot-aggregate-subscriber",
+      "stream.pulsar.consumer.prop.subscriptionType": "Shared",
+      "stream.pulsar.consumer.prop.auto.offset.reset": "smallest",
+      "stream.pulsar.decoder.class.name": "org.apache.pinot.plugin.inputformat.json.JSONMessageDecoder",
+      "stream.pulsar.consumer.factory.class.name": "org.apache.pinot.plugin.stream.pulsar.PulsarConsumerFactory",
+      "realtime.segment.flush.threshold.rows": "5000",
+      "realtime.segment.flush.threshold.time": "5m"
+    }
+  },
+  "upsertConfig": {
+    "mode": "PARTIAL",
+    "partialUpsertStrategies": {
+      "totalBidAmount": "OVERWRITE"
+    }
+  },
+  "tenants": {
+    "broker": "DefaultTenant",
+    "server": "DefaultTenant"
+  },
+  "routing": {
+    "instanceSelectorType": "strictReplicaGroup"
+  },
+  "ingestionConfig": {
+    "transformConfigs": [
+      {
+        "columnName": "updatedAt",
+        "transformFunction": "DATETIME_CONVERT(updateTime, '1:MILLISECONDS:EPOCH', '1:MILLISECONDS:SIMPLE_DATE_FORMAT:yyyy-MM-dd''T''HH:mm:ss.SSS''Z''', '1:MILLISECONDS')"
+      }
+    ]
+  }
+}

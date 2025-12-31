@@ -1,0 +1,45 @@
+{
+  "tableName": "auction_poc",
+  "tableType": "REALTIME",
+  "segmentsConfig": {
+    "schemaName": "auction_poc",
+    "timeColumnName": "bidTime",
+    "timeType": "MILLISECONDS",
+    "replication": "1",
+    "replicasPerPartition": "1",
+    "retentionTimeUnit": "MINUTES",
+    "retentionTimeValue": "10"
+  },
+  "tableIndexConfig": {
+    "loadMode": "MMAP",
+    "streamConfigs": {
+      "streamType": "pulsar",
+      "stream.pulsar.topic.name": "persistent://public/default/auction-bids",
+      "stream.pulsar.bootstrap.servers": "pulsar://pulsar-standalone:6650",
+      "stream.pulsar.serviceHttpUrl": "http://pulsar-standalone:8080",
+      "stream.pulsar.consumer.prop.subscriptionName": "pinot-auction-subscriber",
+      "stream.pulsar.consumer.prop.subscriptionType": "Exclusive",
+      "stream.pulsar.consumer.prop.readCompacted": "true",
+      "stream.pulsar.consumer.prop.auto.offset.reset": "smallest",
+      "stream.pulsar.decoder.class.name": "org.apache.pinot.plugin.inputformat.json.JSONMessageDecoder",
+      "stream.pulsar.consumer.factory.class.name": "org.apache.pinot.plugin.stream.pulsar.PulsarConsumerFactory",
+      "realtime.segment.flush.threshold.rows": "5000",
+      "realtime.segment.flush.threshold.time": "5m"
+    }
+  },
+  "tenants": {
+    "broker": "DefaultTenant",
+    "server": "DefaultTenant"
+  },
+  "routing": {
+    "instanceSelectorType": "strictReplicaGroup"
+  },
+  "ingestionConfig": {
+    "transformConfigs": [
+      {
+        "columnName": "bidAt",
+        "transformFunction": "DATETIME_CONVERT(bidTime, '1:MILLISECONDS:EPOCH', '1:MILLISECONDS:SIMPLE_DATE_FORMAT:yyyy-MM-dd''T''HH:mm:ss.SSS''Z''', '1:MILLISECONDS')"
+      }
+    ]
+  }
+}

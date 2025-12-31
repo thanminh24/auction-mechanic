@@ -1,0 +1,35 @@
+{
+  "schemaName": "auction_poc",
+  "primaryKeyColumns": [
+    "auctionId",
+    "productId"
+  ],
+  "dimensionFieldSpecs": [
+    {
+      "name": "auctionId",
+      "dataType": "INT"
+    },
+    {
+      "name": "productId",
+      "dataType": "INT"
+    },
+    {
+      "name": "bidAt",
+      "dataType": "STRING"
+    }
+  ],
+  "metricFieldSpecs": [
+    {
+      "name": "bidAmount",
+      "dataType": "DOUBLE"
+    }
+  ],
+  "dateTimeFieldSpecs": [
+    {
+      "name": "bidTime",
+      "dataType": "LONG",
+      "format": "1:MILLISECONDS:EPOCH",
+      "granularity": "1:MILLISECONDS"
+    }
+  ]
+}

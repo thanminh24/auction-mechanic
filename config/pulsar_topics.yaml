@@ -1,0 +1,19 @@
+namespace:
+  name: public/default
+  retention:
+    time: 10m
+    size: -1
+  message_ttl_seconds: 600
+
+topics:
+  - name: persistent://public/default/auction-bids
+    retention:
+      time: 10m
+      size: -1
+    compaction_threshold: 1048576
+    compact_on_boot: true
+  - name: persistent://public/default/auction-aggregates
+    retention:
+      time: 10m
+      size: -1
+    compact_on_boot: false

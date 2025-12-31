@@ -1,0 +1,116 @@
+services:
+  zookeeper:
+    image: zookeeper:3.9.2
+    container_name: zk
+    environment:
+      ZOO_HEAP_SIZE: "256m"
+    ports:
+      - "2181:2181"
+    healthcheck:
+      test: ["CMD-SHELL", "/apache-zookeeper-3.9.2-bin/bin/zkCli.sh -server localhost:2181 ls / >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 40
+
+  pulsar-standalone:
+    image: apachepulsar/pulsar:4.1.1
+    container_name: pulsar-standalone
+    command: ["bash","-c","bin/pulsar standalone -nss"]
+    environment:
+      PULSAR_MEM: "-Xms768m -Xmx1024m -XX:MaxDirectMemorySize=768m"
+      BOOKIE_MEM: "-Xms256m -Xmx512m -XX:MaxDirectMemorySize=256m"
+      PULSAR_PREFIX_functionsWorkerJvmOptions: "-Xms256m -Xmx384m -XX:MaxDirectMemorySize=256m"
+    ports:
+      - "8084:8080"
+      - "6650:6650"
+    healthcheck:
+      test: ["CMD","bash","-c","curl -sf http://localhost:8080/admin/v2/brokers/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+
+  pinot-controller:
+    image: apachepinot/pinot:latest
+    container_name: pinot-controller
+    command:
+      - StartController
+      - -clusterName
+      - AuctionCluster
+      - -zkAddress
+      - zookeeper:2181
+      - -controllerHost
+      - pinot-controller
+      - -controllerPort
+      - "9000"
+      - -dataDir
+      - /var/pinot/controller/data
+      - -configOverride
+      - controller.enableRetentionManager=true,controller.retention.frequencyInSeconds=10,controller.retention.frequencyPeriod=PT10S,controller.retention.manager.frequencyInSeconds=10,controller.realtime.segment.validation.frequencyInSeconds=10,controller.realtime.segment.validation.frequencyPeriod=PT10S,controller.realtime.segment.validation.initialDelayInSeconds=10
+    environment:
+      JAVA_OPTS: "-Dplugins.dir=/opt/pinot/plugins -Dplugins.include=pinot-pulsar,pinot-json"
+    depends_on:
+      zookeeper:
+        condition: service_started
+      pulsar-standalone:
+        condition: service_healthy
+    ports:
+      - "9002:9000"
+
+  pinot-broker:
+    image: apachepinot/pinot:latest
+    container_name: pinot-broker
+    command:
+      - StartBroker
+      - -clusterName
+      - AuctionCluster
+      - -zkAddress
+      - zookeeper:2181
+      - -brokerHost
+      - pinot-broker
+      - -brokerPort
+      - "8000"
+    environment:
+      JAVA_OPTS: "-Dplugins.dir=/opt/pinot/plugins -Dplugins.include=pinot-pulsar,pinot-json"
+    depends_on:
+      pinot-controller:
+        condition: service_started
+    ports:
+      - "8099:8000"
+
+  pinot-server:
+    image: apachepinot/pinot:latest
+    container_name: pinot-server
+    command:
+      - StartServer
+      - -clusterName
+      - AuctionCluster
+      - -zkAddress
+      - zookeeper:2181
+      - -serverHost
+      - pinot-server
+      - -serverAdminPort
+      - "7500"
+      - -serverPort
+      - "8098"
+      - -dataDir
+      - /var/pinot/server/data
+    environment:
+      JAVA_OPTS: "-Dplugins.dir=/opt/pinot/plugins -Dplugins.include=pinot-pulsar,pinot-json"
+    depends_on:
+      pinot-controller:
+        condition: service_started
+    ports:
+      - "8098:8098"
+      - "7500:7500"
+
+  producer:
+    build:
+      context: ./producer
+    restart: unless-stopped
+    depends_on:
+      pulsar-standalone:
+        condition: service_healthy
+    environment:
+      PULSAR_SERVICE_URL: pulsar://pulsar-standalone:6650
+      PULSAR_TOPIC: persistent://public/default/auction-bids
+      PRODUCER_SLEEP_SECS: "0.1"

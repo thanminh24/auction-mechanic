@@ -1,0 +1,30 @@
+{
+  "schemaName": "auction_session_totals",
+  "primaryKeyColumns": [
+    "auctionId"
+  ],
+  "dimensionFieldSpecs": [
+    {
+      "name": "auctionId",
+      "dataType": "INT"
+    },
+    {
+      "name": "updatedAt",
+      "dataType": "STRING"
+    }
+  ],
+  "metricFieldSpecs": [
+    {
+      "name": "totalBidAmount",
+      "dataType": "DOUBLE"
+    }
+  ],
+  "dateTimeFieldSpecs": [
+    {
+      "name": "updateTime",
+      "dataType": "LONG",
+      "format": "1:MILLISECONDS:EPOCH",
+      "granularity": "1:MILLISECONDS"
+    }
+  ]
+}
