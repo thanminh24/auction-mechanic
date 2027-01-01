@@ -1,26 +1,22 @@
 # Live auction totals with Pulsar and Pinot
 
-A demo of live data: a program sends auction bids, and a database shows the
-current totals a moment later.
+A demo of live data. A program sends auction bids without stopping, and a database shows the current total of each auction a moment later. Apache Pulsar carries the messages, a small Python function inside Pulsar keeps the highest bid of each product and adds them up, and Apache Pinot stores both streams and answers SQL.
 
-```
- producer ── bids ──> Pulsar ──> Pinot table auction_poc
-                        │
-                        └─> function: highest bid per product, sum per auction
-                                │
-                                └──> Pulsar ──> Pinot table auction_session_totals
-```
+![Bids flow through Pulsar into Pinot tables](figures/overview.png)
 
-Apache Pulsar carries the messages. A small Python function inside Pulsar keeps
-the highest bid of each product and adds them up for each auction. Apache Pinot
-stores both streams and answers SQL.
-
-## Run
+## 1. Install
 
 Needed: Docker with Compose v2, Python 3.11 with `pyyaml`, `curl` and `jq`.
 
 ```bash
+git clone https://github.com/thanminh24/auction-mechanic.git
+cd auction-mechanic
 pip install pyyaml
+```
+
+## 2. Run
+
+```bash
 ./scripts/install.sh      # starts everything and sends bids
 ./scripts/uninstall.sh    # removes everything again
 ```
@@ -40,7 +36,7 @@ curl -s -X POST http://localhost:8099/query/sql \
 | Pulsar admin | http://localhost:8084 |
 | Pulsar messages | `pulsar://localhost:6650` |
 
-## Settings
+## 3. Settings
 
 | What | Setting | Default |
 | --- | --- | --- |
@@ -53,15 +49,15 @@ curl -s -X POST http://localhost:8099/query/sql \
 
 There are no passwords in this demo.
 
-## What is where
+## 4. Code layout
 
-| Folder | Content |
-| --- | --- |
-| `producer/` | Sends the bids |
-| `functions/` | The function that adds them up |
-| `pinot/` | Tables |
-| `config/` | Pulsar topics |
-| `scripts/` | Install, topics, uninstall |
+```text
+producer/    sends the bids
+functions/   the function that adds them up
+pinot/       tables
+config/      Pulsar topics
+scripts/     install, topics, uninstall
+```
 
 ## Known limits
 
@@ -72,3 +68,7 @@ There are no passwords in this demo.
 - `scripts/pulsar_topics.sh` is a Python program despite its name. Run it
   directly, not with `bash`.
 - Pinot uses the `latest` image, so a future version may need changes.
+
+## License
+
+[MIT](LICENSE)
