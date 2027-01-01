@@ -65,8 +65,6 @@ scripts/     install, topics, uninstall
   for this README; only the Compose file was checked.
 - A product without a new bid for 10 seconds leaves the total. That is wanted
   here, but a real auction needs a fixed end.
-- `scripts/pulsar_topics.sh` is a Python program despite its name. Run it
-  directly, not with `bash`.
 - Pinot uses the `latest` image, so a future version may need changes.
 
 ## License

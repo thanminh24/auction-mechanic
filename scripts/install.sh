@@ -128,7 +128,7 @@ fi
 
 echo "===> Configuring Pulsar namespace & topics"
 if ! PULSAR_TOPICS_CONFIG="${PULSAR_TOPICS_CONFIG:-$ROOT_DIR/config/pulsar_topics.yaml}" \
-     python3 "$ROOT_DIR/scripts/pulsar_topics.sh"; then
+     python3 "$ROOT_DIR/scripts/pulsar_topics.py"; then
   echo "ERROR: Failed to configure Pulsar topics" >&2
   exit 1
 fi
